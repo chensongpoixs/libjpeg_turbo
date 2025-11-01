@@ -2,14 +2,18 @@
 ; jquanti.asm - sample data conversion and quantization (64-bit SSE2)
 ;
 ; Copyright 2009 Pierre Ossman <ossman@cendio.se> for Cendio AB
-; Copyright (C) 2009, 2016, 2024, D. R. Commander.
+; Copyright (C) 2009, 2016, D. R. Commander.
 ; Copyright (C) 2018, Matthias Räncker.
 ;
 ; Based on the x86 SIMD extension for IJG JPEG library
 ; Copyright (C) 1999-2006, MIYASAKA Masaru.
 ; For conditions of distribution and use, see copyright notice in jsimdext.inc
 ;
-; This file should be assembled with NASM (Netwide Assembler) or Yasm.
+; This file should be assembled with NASM (Netwide Assembler),
+; can *not* be assembled with Microsoft's MASM or any compatible
+; assembler (including Borland's Turbo Assembler).
+; NASM is available from http://nasm.sourceforge.net/ or
+; http://sourceforge.net/project/showfiles.php?group_id=6208
 
 %include "jsimdext.inc"
 %include "jdct.inc"
@@ -33,10 +37,10 @@
     GLOBAL_FUNCTION(jsimd_convsamp_sse2)
 
 EXTN(jsimd_convsamp_sse2):
-    ENDBR64
     push        rbp
+    mov         rax, rsp
     mov         rbp, rsp
-    COLLECT_ARGS 3
+    collect_args 3
     push        rbx
 
     pxor        xmm6, xmm6              ; xmm6=(all 0's)
@@ -80,7 +84,7 @@ EXTN(jsimd_convsamp_sse2):
     jnz         short .convloop
 
     pop         rbx
-    UNCOLLECT_ARGS 3
+    uncollect_args 3
     pop         rbp
     ret
 
@@ -89,8 +93,8 @@ EXTN(jsimd_convsamp_sse2):
 ; Quantize/descale the coefficients, and store into coef_block
 ;
 ; This implementation is based on an algorithm described in
-;   "Optimizing subroutines in assembly language:
-;   An optimization guide for x86 platforms" (https://agner.org/optimize).
+;   "How to optimize for the Pentium family of microprocessors"
+;   (http://www.agner.org/assem/).
 ;
 ; GLOBAL(void)
 ; jsimd_quantize_sse2(JCOEFPTR coef_block, DCTELEM *divisors,
@@ -112,10 +116,10 @@ EXTN(jsimd_convsamp_sse2):
     GLOBAL_FUNCTION(jsimd_quantize_sse2)
 
 EXTN(jsimd_quantize_sse2):
-    ENDBR64
     push        rbp
+    mov         rax, rsp
     mov         rbp, rsp
-    COLLECT_ARGS 3
+    collect_args 3
 
     mov         rsi, r12
     mov         rdx, r11
@@ -175,7 +179,7 @@ EXTN(jsimd_quantize_sse2):
     dec         rax
     jnz         near .quantloop
 
-    UNCOLLECT_ARGS 3
+    uncollect_args 3
     pop         rbp
     ret
 
